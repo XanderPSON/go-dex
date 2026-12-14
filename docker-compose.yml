@@ -1,0 +1,14 @@
+# Bound to loopback on the NAS; `tailscale serve --http 4190` is the only way in (tailnet only).
+services:
+  app:
+    image: go-dex:latest
+    build: .
+    container_name: go-dex
+    restart: unless-stopped
+    user: "1026:100"
+    env_file: [config.env]
+    volumes:
+      - ./var:/var/dex
+      - ./media/sprites:/sprites:ro
+    ports:
+      - "127.0.0.1:3190:8782"

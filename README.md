@@ -1,5 +1,30 @@
 # godex
 
+## This fork
+
+Xander's copy of [sbd1017/go-dex](https://github.com/sbd1017/go-dex), used as the family Pokémon GO Pokédex and
+filled from the phone scan in `~/Developer/games/pogo-player`. Upstream is the `upstream` remote; merge it in, and
+keep our changes small and listed here.
+
+What we changed:
+
+* `Dockerfile`, `docker-compose.yml`, `config.env.example`, `bin/deploy.sh`: runs as one container on BeepoNAS
+  (`/volume2/docker/go-dex`), bound to loopback and reached through `tailscale serve --http 4190`, tailnet only:
+  http://beeponas.tail06a2b4.ts.net:4190/dex/ (admin at `/dex/admin`; password in 1Password "Go-Dex (X)").
+
+Run and deploy:
+
+```bash
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+.venv/bin/python -m godex.cli init && DEX_AUTH=none DEX_SECURE_COOKIES=0 .venv/bin/python -m godex.serve   # http://127.0.0.1:8782/dex/
+.venv/bin/python tools/fetch_sprites.py     # icons into media/sprites (not in git)
+bin/deploy.sh                               # push source + icons to the NAS and rebuild; never touches var/ or config.env
+~/Developer/games/pogo-player/scripts/push_godex.sh   # merge the latest phone scan into the NAS copy
+```
+
+Env vars are in `config.env.example` (names only; `config.env` lives on the NAS). The collection is `var/dex.sqlite3`
+on the NAS. History: `PROGRESS.md`; tracker: Plane project "go dex" (`GODEX`).
+
 A searchable Pokémon GO collection Pokédex you can host yourself. It shows what is in your Pokédex, what you
 are missing, what you want and what you have for trade, down to the level of "shiny XXL Pikachu with the
 Madrid background".
